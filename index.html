@@ -173,6 +173,9 @@ input[type="color"] { width: 40px; height: 36px; border: 1.5px solid var(--borde
     <input class="share-url-val" id="shareUrlDisplay" type="text" readonly value="保存するとURLが発行されます" onclick="this.select()">
     <button class="btn-sm btn-accent" onclick="copyShareUrl()">URLをコピー</button>
     <button class="btn-sm btn-ghost" onclick="showLoadPanel()">IDで読み込む</button>
+    <button class="btn-sm btn-green" onclick="downloadJson()">📄 JSONで保存</button>
+    <button class="btn-sm btn-ghost" onclick="document.getElementById('jsonFileInput').click()">📂 JSONを読み込む</button>
+    <input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="loadJsonFile(this)">
     <span class="save-status" id="saveStatus"></span>
   </div>
 
@@ -761,6 +764,37 @@ function loadById() {
   if (!id) { showToast('IDを入力してください', 'red'); return; }
   loadSheet(id);
   hideLoadPanel();
+}
+
+// ── JSON file download / upload ─────────────────────────────
+function downloadJson() {
+  const data = collectData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const name = (data.company_name || 'hearing').replace(/[\\/:*?"<>|]/g, '_');
+  a.download = `hearing_${name}_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('📄 JSONファイルをダウンロードしました', 'green');
+}
+
+function loadJsonFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      restoreData(data);
+      showToast('📂 JSONファイルを読み込みました', 'green');
+      document.getElementById('saveStatus').textContent = 'ファイル読み込み済 ✓';
+    } catch(err) {
+      showToast('❌ JSONの読み込みに失敗しました', 'red');
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
 }
 
 // ── Toast ────────────────────────────────────────────────────
