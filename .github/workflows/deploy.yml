@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Inject secrets
+        run: sed -i 's|%%JSONBIN_API_KEY%%|${{ secrets.JSONBIN_API_KEY }}|g' index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
