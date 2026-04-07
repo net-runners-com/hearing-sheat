@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ホームページ制作 ヒアリングシート</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f5f4f0; --surface: #ffffff; --border: #d8d4cc; --accent: #1a3a5c;
+  --accent-light: #e8f0f8; --text: #1a1a1a; --text-muted: #6b6b6b;
+  --input-bg: #fafaf8; --green: #16a34a; --red: #dc2626;
+}
+body { font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; padding: 24px 16px 60px; }
+.sheet-wrapper { max-width: 820px; margin: 0 auto; }
+
+/* Toast */
+.toast {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-80px);
+  background: #1a1a1a; color: #fff; padding: 12px 22px; border-radius: 30px;
+  font-size: 13px; z-index: 9999; transition: transform 0.35s cubic-bezier(.22,1,.36,1);
+  display: flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.green { background: var(--green); }
+.toast.red { background: var(--red); }
+
+/* Share banner */
+.share-banner {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 16px 20px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.share-id-label { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.share-url-val {
+  font-family: 'DM Mono', monospace; font-size: 12px; background: var(--input-bg);
+  border: 1px solid var(--border); border-radius: 7px; padding: 7px 12px; flex: 1; min-width: 200px;
+  color: var(--accent); outline: none; cursor: text; user-select: all;
+}
+.btn-sm {
+  padding: 8px 16px; border: none; border-radius: 8px; font-family: 'Noto Sans JP', sans-serif;
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { background: #223f6a; }
+.btn-green { background: #f0fdf4; color: var(--green); border: 1.5px solid #bbf7d0; }
+.btn-green:hover { background: #dcfce7; }
+.btn-ghost { background: var(--input-bg); color: var(--text); border: 1.5px solid var(--border); }
+.btn-ghost:hover { border-color: var(--accent); background: var(--accent-light); }
+.save-status { font-size: 11px; color: var(--text-muted); font-family: 'DM Mono', monospace; white-space: nowrap; }
+
+/* Load panel */
+.load-panel {
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; margin-bottom: 14px; display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.load-panel.visible { display: flex; }
+.load-input { flex: 1; min-width: 200px; }
+
+/* Header */
+.sheet-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 2px solid var(--accent); }
+.sheet-title { font-size: 22px; font-weight: 700; color: var(--accent); letter-spacing: -0.3px; }
+.sheet-date { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text-muted); }
+
+/* Progress */
+.progress-bar { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 6px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 2px; width: 0%; transition: width 0.4s ease; }
+.progress-label { font-size: 11px; color: var(--text-muted); text-align: right; margin-bottom: 18px; font-family: 'DM Mono', monospace; }
+
+/* Section */
+.section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 18px; overflow: hidden; }
+.section-header { background: var(--accent); color: #fff; padding: 13px 20px; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; transition: background 0.2s; }
+.section-header:hover { background: #223f6a; }
+.section-num { font-family: 'DM Mono', monospace; font-size: 11px; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 10px; }
+.section-title { font-weight: 600; font-size: 15px; flex: 1; }
+.section-toggle { font-size: 16px; transition: transform 0.3s; }
+.section.collapsed .section-toggle { transform: rotate(-90deg); }
+.section-body { padding: 20px; }
+.section.collapsed .section-body { display: none; }
+
+/* Subsection */
+.subsection { margin-bottom: 20px; }
+.subsection:last-child { margin-bottom: 0; }
+.subsection-title { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px dashed var(--border); }
+
+/* Fields */
+.field-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { margin-bottom: 10px; }
+.field:last-child { margin-bottom: 0; }
+.field-label { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 4px; display: block; }
+.field-input { width: 100%; border: 1px solid var(--border); border-radius: 7px; padding: 8px 12px; font-family: 'Noto Sans JP', sans-serif; font-size: 13px; background: var(--input-bg); color: var(--text); transition: border-color 0.2s, box-shadow 0.2s; outline: none; }
+.field-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
+textarea.field-input { min-height: 68px; resize: vertical; }
+
+/* Pills */
+.check-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.check-item { display: flex; align-items: center; gap: 7px; padding: 7px 13px; border: 1.5px solid var(--border); border-radius: 20px; cursor: pointer; transition: all 0.2s; font-size: 13px; user-select: none; background: var(--input-bg); }
+.check-item:hover { border-color: var(--accent); background: var(--accent-light); }
+.check-item.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+.check-item input { display: none; }
+.radio-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.radio-item { display: flex; align-items: center; gap: 7px; padding: 7px 14px; border: 1.5px solid var(--border); border-radius: 20px; cursor: pointer; transition: all 0.2s; font-size: 13px; user-select: none; background: var(--input-bg); }
+.radio-item:hover { border-color: var(--accent); background: var(--accent-light); }
+.radio-item.active { border-color: var(--accent); background: var(--accent); color: #fff; }
+.radio-item input { display: none; }
+
+/* Priority drag */
+.priority-list { display: flex; flex-direction: column; gap: 6px; }
+.priority-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--input-bg); cursor: grab; transition: all 0.2s; font-size: 13px; }
+.priority-item:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(26,58,92,0.1); }
+.priority-item.dragging { opacity: 0.4; cursor: grabbing; }
+.priority-num { font-family: 'DM Mono', monospace; font-size: 12px; color: #fff; background: var(--accent); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.priority-drag-icon { color: var(--text-muted); font-size: 14px; margin-left: auto; }
+
+/* Table */
+.page-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.page-table th { background: var(--accent-light); color: var(--accent); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 12px; text-align: left; border-bottom: 1.5px solid var(--border); }
+.page-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.page-table tr:last-child td { border-bottom: none; }
+.page-table tr:hover td { background: var(--accent-light); }
+.priority-select { border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12px; background: var(--input-bg); font-family: 'Noto Sans JP', sans-serif; outline: none; cursor: pointer; }
+.priority-select:focus { border-color: var(--accent); }
+
+/* Competitor / Ref cards */
+.competitor-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: var(--input-bg); }
+.competitor-card:last-child { margin-bottom: 0; }
+.competitor-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 10px; font-family: 'DM Mono', monospace; }
+
+/* Color */
+.color-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.color-label { font-size: 12px; color: var(--text-muted); width: 150px; flex-shrink: 0; }
+.color-input-wrap { display: flex; align-items: center; gap: 8px; }
+input[type="color"] { width: 40px; height: 36px; border: 1.5px solid var(--border); border-radius: 7px; cursor: pointer; padding: 2px; background: var(--input-bg); }
+.color-hex { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text-muted); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; background: var(--input-bg); width: 90px; outline: none; }
+.color-hex:focus { border-color: var(--accent); }
+
+/* Asset rows */
+.asset-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.asset-label { font-size: 13px; width: 180px; flex-shrink: 0; }
+.asset-toggle { display: flex; gap: 6px; }
+.toggle-btn { padding: 5px 14px; border: 1.5px solid var(--border); border-radius: 14px; font-size: 12px; cursor: pointer; background: var(--input-bg); transition: all 0.2s; font-family: 'Noto Sans JP', sans-serif; }
+.toggle-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* Goal grid */
+.goal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Bottom btn */
+.save-btn { display: block; width: 100%; padding: 15px; background: var(--accent); color: #fff; border: none; border-radius: 10px; font-family: 'Noto Sans JP', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 24px; transition: all 0.2s; letter-spacing: 0.5px; }
+.save-btn:hover { background: #223f6a; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,58,92,0.3); }
+.save-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.note { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 600px) {
+  .field-group, .goal-row { grid-template-columns: 1fr; }
+  .sheet-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .share-banner { flex-direction: column; align-items: stretch; }
+}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast">✅ 完了</div>
+
+<div class="sheet-wrapper">
+
+  <!-- Share Banner -->
+  <div class="share-banner">
+    <span class="share-id-label">🔗 共有URL</span>
+    <input class="share-url-val" id="shareUrlDisplay" type="text" readonly value="保存するとURLが発行されます" onclick="this.select()">
+    <button class="btn-sm btn-accent" onclick="copyShareUrl()">URLをコピー</button>
+    <button class="btn-sm btn-ghost" onclick="showLoadPanel()">IDで読み込む</button>
+    <span class="save-status" id="saveStatus"></span>
+  </div>
+
+  <!-- Load Panel -->
+  <div class="load-panel" id="loadPanel">
+    <span style="font-size:13px;white-space:nowrap">Bin IDを入力:</span>
+    <input class="field-input load-input" id="loadIdInput" type="text" placeholder="例: 68123abc4f2b3c001e2d5a9f">
+    <button class="btn-sm btn-green" onclick="loadById()">📥 読み込む</button>
+    <button class="btn-sm btn-ghost" onclick="hideLoadPanel()">キャンセル</button>
+  </div>
+
+  <div class="sheet-header">
+    <div class="sheet-title">🏠 ホームページ制作 ヒアリングシート</div>
+    <div class="sheet-date" id="sheetDate"></div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel">入力進捗: 0%</div>
+
+  <!-- ── Section 1 ────────────────────────────── -->
+  <div class="section" id="sec1">
+    <div class="section-header" onclick="toggleSection('sec1')">
+      <span class="section-num">01</span><span class="section-title">基本情報</span><span class="section-toggle">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="subsection">
+        <div class="subsection-title">会社・事業について</div>
+        <div class="field-group">
+          <div class="field"><label class="field-label">会社名 / 屋号</label><input class="field-input" data-key="company_name" type="text" placeholder="株式会社〇〇"></div>
+          <div class="field"><label class="field-label">設立年</label><input class="field-input" data-key="founded" type="text" placeholder="2018年"></div>
+          <div class="field"><label class="field-label">担当者名</label><input class="field-input" data-key="contact_name" type="text" placeholder="山田 太郎"></div>
+          <div class="field"><label class="field-label">従業員数</label><input class="field-input" data-key="employees" type="text" placeholder="5名"></div>
+          <div class="field"><label class="field-label">所在地</label><input class="field-input" data-key="location" type="text" placeholder="東京都渋谷区"></div>
+          <div class="field"><label class="field-label">Email</label><input class="field-input" data-key="email" type="email" placeholder="info@example.com"></div>
+          <div class="field"><label class="field-label">電話番号</label><input class="field-input" data-key="tel" type="text" placeholder="03-0000-0000"></div>
+        </div>
+        <div class="field"><label class="field-label">事業内容</label><textarea class="field-input" data-key="business" placeholder="事業の概要をご記入ください"></textarea></div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">既存のWeb資産</div>
+        <div class="asset-row">
+          <span class="asset-label">現在のホームページ</span>
+          <div class="asset-toggle" data-group="hp_exists">
+            <button class="toggle-btn" data-val="あり" onclick="toggleAsset(this,'hp_url_wrap')">あり</button>
+            <button class="toggle-btn" data-val="なし" onclick="toggleAsset(this,'hp_url_wrap')">なし</button>
+          </div>
+          <span id="hp_url_wrap" style="display:none;flex:1"><input class="field-input" data-key="hp_url" type="url" placeholder="https://example.com"></span>
+        </div>
+        <div class="asset-row">
+          <span class="asset-label">Googleビジネスプロフィール</span>
+          <div class="asset-toggle" data-group="gbp">
+            <button class="toggle-btn" data-val="あり" onclick="toggleAsset(this,null)">あり</button>
+            <button class="toggle-btn" data-val="なし" onclick="toggleAsset(this,null)">なし</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <div class="field-label" style="margin-bottom:8px">SNSアカウント（複数選択可）</div>
+          <div class="check-grid" data-group="sns">
+            <label class="check-item" data-val="Instagram" onclick="toggleCheck(this)"><input type="checkbox"><span>📸 Instagram</span></label>
+            <label class="check-item" data-val="Facebook" onclick="toggleCheck(this)"><input type="checkbox"><span>👤 Facebook</span></label>
+            <label class="check-item" data-val="Twitter/X" onclick="toggleCheck(this)"><input type="checkbox"><span>𝕏 Twitter/X</span></label>
+            <label class="check-item" data-val="LINE" onclick="toggleCheck(this)"><input type="checkbox"><span>💬 LINE</span></label>
+            <label class="check-item" data-val="YouTube" onclick="toggleCheck(this)"><input type="checkbox"><span>▶ YouTube</span></label>
+            <label class="check-item" data-val="TikTok" onclick="toggleCheck(this)"><input type="checkbox"><span>📌 TikTok</span></label>
+          </div>
+        </div>
+        <div class="field"><label class="field-label">その他Web媒体</label><input class="field-input" data-key="other_web" type="text" placeholder="食べログ、じゃらんなど"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Section 2 ────────────────────────────── -->
+  <div class="section" id="sec2">
+    <div class="section-header" onclick="toggleSection('sec2')">
+      <span class="section-num">02</span><span class="section-title">制作目的・目標</span><span class="section-toggle">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="subsection">
+        <div class="subsection-title">ホームページの種類（複数選択可）</div>
+        <div class="check-grid" data-group="site_type">
+          <label class="check-item" data-val="コーポレートサイト" onclick="toggleCheck(this)"><input type="checkbox"><span>🏢 コーポレートサイト</span></label>
+          <label class="check-item" data-val="ブランドサイト" onclick="toggleCheck(this)"><input type="checkbox"><span>✨ ブランドサイト</span></label>
+          <label class="check-item" data-val="サービスサイト" onclick="toggleCheck(this)"><input type="checkbox"><span>⚙️ サービスサイト</span></label>
+          <label class="check-item" data-val="ECサイト" onclick="toggleCheck(this)"><input type="checkbox"><span>🛒 ECサイト</span></label>
+          <label class="check-item" data-val="リクルートサイト" onclick="toggleCheck(this)"><input type="checkbox"><span>👥 リクルートサイト</span></label>
+          <label class="check-item" data-val="オウンドメディア" onclick="toggleCheck(this)"><input type="checkbox"><span>📝 オウンドメディア</span></label>
+          <label class="check-item" data-val="LP" onclick="toggleCheck(this)"><input type="checkbox"><span>🎯 LP</span></label>
+        </div>
+        <div class="field" style="margin-top:10px"><label class="field-label">その他</label><input class="field-input" data-key="site_type_other" type="text"></div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">主な目的（ドラッグで優先順位を設定）</div>
+        <p class="note" style="margin-bottom:10px">↕ ドラッグして並び替え</p>
+        <div class="priority-list" id="priorityList">
+          <div class="priority-item" draggable="true" data-purpose="認知度向上"><span class="priority-num">1</span><span>認知度向上</span><span class="priority-drag-icon">⠿</span></div>
+          <div class="priority-item" draggable="true" data-purpose="問い合わせ獲得"><span class="priority-num">2</span><span>問い合わせ獲得</span><span class="priority-drag-icon">⠿</span></div>
+          <div class="priority-item" draggable="true" data-purpose="資料請求・ダウンロード"><span class="priority-num">3</span><span>資料請求・ダウンロード</span><span class="priority-drag-icon">⠿</span></div>
+          <div class="priority-item" draggable="true" data-purpose="商品・サービスの購入"><span class="priority-num">4</span><span>商品・サービスの購入</span><span class="priority-drag-icon">⠿</span></div>
+          <div class="priority-item" draggable="true" data-purpose="採用応募"><span class="priority-num">5</span><span>採用応募</span><span class="priority-drag-icon">⠿</span></div>
+          <div class="priority-item" draggable="true" data-purpose="ブランディング"><span class="priority-num">6</span><span>ブランディング</span><span class="priority-drag-icon">⠿</span></div>
+          <div class="priority-item" draggable="true" data-purpose="信頼性向上"><span class="priority-num">7</span><span>信頼性向上</span><span class="priority-drag-icon">⠿</span></div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">集客目標</div>
+        <div class="goal-row">
+          <div class="field"><label class="field-label">月間目標訪問者数</label><input class="field-input" data-key="goal_visitors" type="text" placeholder="例: 1,000人"></div>
+          <div class="field"><label class="field-label">月間目標問い合わせ数</label><input class="field-input" data-key="goal_contacts" type="text" placeholder="例: 10件"></div>
+          <div class="field"><label class="field-label">月間目標CV数</label><input class="field-input" data-key="goal_cv" type="text" placeholder="例: 5件"></div>
+          <div class="field"><label class="field-label">目標達成時期</label><input class="field-input" data-key="goal_date" type="text" placeholder="例: 2026年10月"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Section 3 ────────────────────────────── -->
+  <div class="section" id="sec3">
+    <div class="section-header" onclick="toggleSection('sec3')">
+      <span class="section-num">03</span><span class="section-title">ターゲット・競合</span><span class="section-toggle">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="subsection">
+        <div class="subsection-title">ターゲット顧客</div>
+        <div class="field">
+          <div class="field-label" style="margin-bottom:8px">年齢層（複数選択可）</div>
+          <div class="check-grid" data-group="age">
+            <label class="check-item" data-val="10代" onclick="toggleCheck(this)"><input type="checkbox"><span>10代</span></label>
+            <label class="check-item" data-val="20代" onclick="toggleCheck(this)"><input type="checkbox"><span>20代</span></label>
+            <label class="check-item" data-val="30代" onclick="toggleCheck(this)"><input type="checkbox"><span>30代</span></label>
+            <label class="check-item" data-val="40代" onclick="toggleCheck(this)"><input type="checkbox"><span>40代</span></label>
+            <label class="check-item" data-val="50代" onclick="toggleCheck(this)"><input type="checkbox"><span>50代</span></label>
+            <label class="check-item" data-val="60代以上" onclick="toggleCheck(this)"><input type="checkbox"><span>60代以上</span></label>
+          </div>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <div class="field-label" style="margin-bottom:8px">性別</div>
+          <div class="radio-group" data-group="gender">
+            <label class="radio-item" data-val="男性" onclick="selectRadio('gender',this)"><input type="radio"><span>男性</span></label>
+            <label class="radio-item" data-val="女性" onclick="selectRadio('gender',this)"><input type="radio"><span>女性</span></label>
+            <label class="radio-item" data-val="問わない" onclick="selectRadio('gender',this)"><input type="radio"><span>問わない</span></label>
+          </div>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <div class="field-label" style="margin-bottom:8px">エリア</div>
+          <div class="radio-group" data-group="area">
+            <label class="radio-item" data-val="全国" onclick="selectRadio('area',this)"><input type="radio"><span>🗾 全国</span></label>
+            <label class="radio-item" data-val="地域限定" onclick="selectRadio('area',this)"><input type="radio"><span>📍 地域限定</span></label>
+          </div>
+          <input class="field-input" data-key="area_detail" type="text" placeholder="地域を記入（例: 東京都・神奈川県）" style="margin-top:8px">
+        </div>
+        <div class="field-group" style="margin-top:10px">
+          <div class="field"><label class="field-label">職業 / 属性</label><input class="field-input" data-key="target_job" type="text" placeholder="中小企業の経営者"></div>
+          <div class="field"><label class="field-label">顧客の課題・ニーズ</label><textarea class="field-input" data-key="target_needs" placeholder="集客に困っている"></textarea></div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">競合他社</div>
+        <div class="competitor-card">
+          <div class="competitor-title">競合 A</div>
+          <div class="field"><label class="field-label">URL</label><input class="field-input" data-key="comp_a_url" type="url" placeholder="https://competitor.com"></div>
+          <div class="field-group">
+            <div class="field"><label class="field-label">良い点</label><textarea class="field-input" data-key="comp_a_good" placeholder="デザインが洗練されている"></textarea></div>
+            <div class="field"><label class="field-label">改善すべき点</label><textarea class="field-input" data-key="comp_a_bad" placeholder="情報が多すぎる"></textarea></div>
+          </div>
+        </div>
+        <div class="competitor-card">
+          <div class="competitor-title">競合 B</div>
+          <div class="field"><label class="field-label">URL</label><input class="field-input" data-key="comp_b_url" type="url"></div>
+          <div class="field-group">
+            <div class="field"><label class="field-label">良い点</label><textarea class="field-input" data-key="comp_b_good"></textarea></div>
+            <div class="field"><label class="field-label">改善すべき点</label><textarea class="field-input" data-key="comp_b_bad"></textarea></div>
+          </div>
+        </div>
+        <div class="competitor-card">
+          <div class="competitor-title">競合 C</div>
+          <div class="field"><label class="field-label">URL</label><input class="field-input" data-key="comp_c_url" type="url"></div>
+          <div class="field-group">
+            <div class="field"><label class="field-label">良い点</label><textarea class="field-input" data-key="comp_c_good"></textarea></div>
+            <div class="field"><label class="field-label">改善すべき点</label><textarea class="field-input" data-key="comp_c_bad"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">自社の強み・差別化ポイント</div>
+        <div class="field"><label class="field-label">強み 1</label><input class="field-input" data-key="strength_1" type="text"></div>
+        <div class="field"><label class="field-label">強み 2</label><input class="field-input" data-key="strength_2" type="text"></div>
+        <div class="field"><label class="field-label">強み 3</label><input class="field-input" data-key="strength_3" type="text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Section 4 ────────────────────────────── -->
+  <div class="section" id="sec4">
+    <div class="section-header" onclick="toggleSection('sec4')">
+      <span class="section-num">04</span><span class="section-title">コンテンツ・機能要件</span><span class="section-toggle">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="subsection">
+        <div class="subsection-title">必要なページ</div>
+        <table class="page-table">
+          <thead><tr><th>ページ名</th><th style="width:60px">必要</th><th style="width:100px">優先度</th><th>備考</th></tr></thead>
+          <tbody id="pageTable"></tbody>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">必要な機能（複数選択可）</div>
+        <div class="check-grid" data-group="features">
+          <label class="check-item" data-val="お問い合わせフォーム" onclick="toggleCheck(this)"><input type="checkbox"><span>📬 お問い合わせフォーム</span></label>
+          <label class="check-item" data-val="予約システム" onclick="toggleCheck(this)"><input type="checkbox"><span>📅 予約システム</span></label>
+          <label class="check-item" data-val="決済機能" onclick="toggleCheck(this)"><input type="checkbox"><span>💳 決済機能</span></label>
+          <label class="check-item" data-val="会員登録/ログイン" onclick="toggleCheck(this)"><input type="checkbox"><span>🔐 会員登録/ログイン</span></label>
+          <label class="check-item" data-val="ブログ機能" onclick="toggleCheck(this)"><input type="checkbox"><span>✍️ ブログ機能</span></label>
+          <label class="check-item" data-val="SNS連携" onclick="toggleCheck(this)"><input type="checkbox"><span>🔗 SNS連携</span></label>
+          <label class="check-item" data-val="多言語対応" onclick="toggleCheck(this)"><input type="checkbox"><span>🌐 多言語対応</span></label>
+          <label class="check-item" data-val="チャット機能" onclick="toggleCheck(this)"><input type="checkbox"><span>💬 チャット機能</span></label>
+        </div>
+        <div class="field" style="margin-top:10px"><label class="field-label">多言語対応の言語</label><input class="field-input" data-key="lang_detail" type="text" placeholder="英語・中国語"></div>
+        <div class="field"><label class="field-label">その他機能</label><input class="field-input" data-key="feature_other" type="text"></div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">素材の準備状況</div>
+        <div class="asset-row">
+          <span class="asset-label">会社ロゴ</span>
+          <div class="asset-toggle" data-group="logo">
+            <button class="toggle-btn" data-val="あり" onclick="toggleAsset(this,null)">あり</button>
+            <button class="toggle-btn" data-val="作成必要" onclick="toggleAsset(this,null)">作成必要</button>
+          </div>
+        </div>
+        <div class="asset-row">
+          <span class="asset-label">商品 / サービス写真</span>
+          <div class="asset-toggle" data-group="photos">
+            <button class="toggle-btn" data-val="あり" onclick="toggleAsset(this,'photo_count_wrap')">あり</button>
+            <button class="toggle-btn" data-val="撮影必要" onclick="toggleAsset(this,'photo_count_wrap')">撮影必要</button>
+          </div>
+          <span id="photo_count_wrap" style="display:none"><input class="field-input" data-key="photo_count" type="text" placeholder="枚数" style="max-width:100px"></span>
+        </div>
+        <div class="asset-row">
+          <span class="asset-label">テキスト原稿</span>
+          <div class="asset-toggle" data-group="text_material">
+            <button class="toggle-btn" data-val="あり" onclick="toggleAsset(this,null)">あり</button>
+            <button class="toggle-btn" data-val="作成必要" onclick="toggleAsset(this,null)">作成必要</button>
+          </div>
+        </div>
+        <div class="asset-row">
+          <span class="asset-label">動画素材</span>
+          <div class="asset-toggle" data-group="video">
+            <button class="toggle-btn" data-val="あり" onclick="toggleAsset(this,null)">あり</button>
+            <button class="toggle-btn" data-val="作成必要" onclick="toggleAsset(this,null)">作成必要</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:8px"><label class="field-label">その他素材</label><input class="field-input" data-key="material_other" type="text" placeholder="イラスト、図版など"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Section 5 ────────────────────────────── -->
+  <div class="section" id="sec5">
+    <div class="section-header" onclick="toggleSection('sec5')">
+      <span class="section-num">05</span><span class="section-title">デザイン・イメージ</span><span class="section-toggle">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="subsection">
+        <div class="subsection-title">希望するイメージ（複数選択可）</div>
+        <div class="check-grid" data-group="design_image">
+          <label class="check-item" data-val="信頼感・誠実" onclick="toggleCheck(this)"><input type="checkbox"><span>🤝 信頼感・誠実</span></label>
+          <label class="check-item" data-val="先進的・革新的" onclick="toggleCheck(this)"><input type="checkbox"><span>🚀 先進的・革新的</span></label>
+          <label class="check-item" data-val="親しみやすい・温かい" onclick="toggleCheck(this)"><input type="checkbox"><span>☀️ 親しみやすい・温かい</span></label>
+          <label class="check-item" data-val="高級感・上質" onclick="toggleCheck(this)"><input type="checkbox"><span>💎 高級感・上質</span></label>
+          <label class="check-item" data-val="シンプル・ミニマル" onclick="toggleCheck(this)"><input type="checkbox"><span>⬜ シンプル・ミニマル</span></label>
+          <label class="check-item" data-val="ポップ・カジュアル" onclick="toggleCheck(this)"><input type="checkbox"><span>🎨 ポップ・カジュアル</span></label>
+          <label class="check-item" data-val="和風・伝統的" onclick="toggleCheck(this)"><input type="checkbox"><span>⛩ 和風・伝統的</span></label>
+        </div>
+        <div class="field" style="margin-top:10px"><label class="field-label">その他イメージ</label><input class="field-input" data-key="image_other" type="text"></div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">参考サイト</div>
+        <div class="competitor-card">
+          <div class="competitor-title">参考サイト 1</div>
+          <div class="field"><label class="field-label">URL</label><input class="field-input" data-key="ref_a_url" type="url" placeholder="https://example.com"></div>
+          <div class="field"><label class="field-label">参考ポイント</label><textarea class="field-input" data-key="ref_a_note" placeholder="デザインの雰囲気、配色など"></textarea></div>
+        </div>
+        <div class="competitor-card">
+          <div class="competitor-title">参考サイト 2</div>
+          <div class="field"><label class="field-label">URL</label><input class="field-input" data-key="ref_b_url" type="url"></div>
+          <div class="field"><label class="field-label">参考ポイント</label><textarea class="field-input" data-key="ref_b_note"></textarea></div>
+        </div>
+        <div class="competitor-card">
+          <div class="competitor-title">参考サイト 3</div>
+          <div class="field"><label class="field-label">URL</label><input class="field-input" data-key="ref_c_url" type="url"></div>
+          <div class="field"><label class="field-label">参考ポイント</label><textarea class="field-input" data-key="ref_c_note"></textarea></div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">カラーイメージ</div>
+        <div class="color-row">
+          <span class="color-label">メインカラー</span>
+          <div class="color-input-wrap">
+            <input type="color" id="color-main" value="#1a3a5c" oninput="syncHex(this,'hex-main')">
+            <input class="color-hex" id="hex-main" data-key="color_main" type="text" value="#1a3a5c" oninput="syncColor(this,'color-main')" maxlength="7">
+          </div>
+        </div>
+        <div class="color-row">
+          <span class="color-label">サブカラー</span>
+          <div class="color-input-wrap">
+            <input type="color" id="color-sub" value="#e8f0f8" oninput="syncHex(this,'hex-sub')">
+            <input class="color-hex" id="hex-sub" data-key="color_sub" type="text" value="#e8f0f8" oninput="syncColor(this,'color-sub')" maxlength="7">
+          </div>
+        </div>
+        <div class="color-row">
+          <span class="color-label">コーポレートカラー</span>
+          <div class="color-input-wrap">
+            <input type="color" id="color-corp" value="#ffffff" oninput="syncHex(this,'hex-corp')">
+            <input class="color-hex" id="hex-corp" data-key="color_corp" type="text" value="#ffffff" oninput="syncColor(this,'color-corp')" maxlength="7">
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label class="field-label">使いたくない色・NG色</label>
+          <input class="field-input" data-key="color_ng" type="text" placeholder="例: 赤系、オレンジ系">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="save-btn" id="saveBtn" onclick="saveSheet()">💾 保存して共有URLを発行</button>
+</div>
+
+<script>
+// ── Config ───────────────────────────────────────────────────
+const JSONBIN_API_KEY = '$2a$10$0FFX/E/lN0BhkEAs3xnvwOK0BJ.0X7KyU4yzYwlMnPW.VUl/IbKXW';
+const JSONBIN_BASE    = 'https://api.jsonbin.io/v3/b';
+
+// ── Pages ────────────────────────────────────────────────────
+const PAGE_LIST = ['トップページ','会社概要','サービス紹介','商品一覧','実績・事例','お客様の声','よくある質問','ブログ・お知らせ','採用情報','お問い合わせ','プライバシーポリシー'];
+
+function buildPageTable() {
+  const tbody = document.getElementById('pageTable');
+  PAGE_LIST.forEach(p => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p}</td>
+      <td style="text-align:center">
+        <label class="check-item" data-page="${p}" onclick="toggleCheck(this)" style="padding:5px 10px;border-radius:6px;display:inline-flex">
+          <input type="checkbox"><span style="font-size:12px">✓</span>
+        </label>
+      </td>
+      <td><select class="priority-select" data-key="page_pri_${p}">
+        <option value="">-</option>
+        <option value="高">🔴 高</option>
+        <option value="中">🟡 中</option>
+        <option value="低">🟢 低</option>
+      </select></td>
+      <td><input class="field-input" data-key="page_note_${p}" type="text" style="padding:5px 8px;font-size:12px"></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input class="field-input" data-key="page_custom_name" type="text" placeholder="その他ページ名" style="padding:5px 8px;font-size:12px"></td>
+    <td style="text-align:center">
+      <label class="check-item" data-page="custom" onclick="toggleCheck(this)" style="padding:5px 10px;border-radius:6px;display:inline-flex">
+        <input type="checkbox"><span style="font-size:12px">✓</span>
+      </label>
+    </td>
+    <td><select class="priority-select" data-key="page_pri_custom">
+      <option value="">-</option>
+      <option value="高">🔴 高</option>
+      <option value="中">🟡 中</option>
+      <option value="低">🟢 低</option>
+    </select></td>
+    <td><input class="field-input" data-key="page_note_custom" type="text" style="padding:5px 8px;font-size:12px"></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+// ── UI helpers ───────────────────────────────────────────────
+function toggleSection(id) { document.getElementById(id).classList.toggle('collapsed'); }
+
+function toggleCheck(el) {
+  el.classList.toggle('active');
+  updateProgress();
+}
+
+function selectRadio(group, el) {
+  document.querySelectorAll(`[data-group="${group}"] .radio-item`).forEach(r => r.classList.remove('active'));
+  el.classList.add('active');
+  updateProgress();
+}
+
+function toggleAsset(btn, wrapId) {
+  btn.parentElement.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (wrapId) {
+    document.getElementById(wrapId).style.display = btn.dataset.val === 'あり' ? 'inline' : 'none';
+  }
+  updateProgress();
+}
+
+function syncHex(c, hid) { document.getElementById(hid).value = c.value; }
+function syncColor(h, cid) { if (/^#[0-9A-Fa-f]{6}$/.test(h.value)) document.getElementById(cid).value = h.value; }
+
+// ── Drag & Drop ──────────────────────────────────────────────
+let dragSrc = null;
+const pl = document.getElementById('priorityList');
+pl.addEventListener('dragstart', e => { dragSrc = e.target.closest('.priority-item'); dragSrc.classList.add('dragging'); });
+pl.addEventListener('dragend', () => { pl.querySelectorAll('.priority-item').forEach(el => el.classList.remove('dragging')); updatePriorityNums(); });
+pl.addEventListener('dragover', e => {
+  e.preventDefault();
+  const t = e.target.closest('.priority-item');
+  if (t && t !== dragSrc) {
+    const mid = t.getBoundingClientRect().top + t.getBoundingClientRect().height / 2;
+    if (e.clientY < mid) pl.insertBefore(dragSrc, t); else pl.insertBefore(dragSrc, t.nextSibling);
+  }
+});
+function updatePriorityNums() { pl.querySelectorAll('.priority-item').forEach((el,i) => el.querySelector('.priority-num').textContent = i+1); }
+
+// ── Progress ─────────────────────────────────────────────────
+function updateProgress() {
+  const inputs = document.querySelectorAll('[data-key]');
+  let filled = 0;
+  inputs.forEach(i => { if ((i.value||'').trim()) filled++; });
+  const checks = document.querySelectorAll('.check-item.active, .radio-item.active, .toggle-btn.active').length;
+  const total = inputs.length + 10;
+  const pct = Math.min(100, Math.round(((filled + Math.min(checks,10)) / total) * 100));
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `入力進捗: ${pct}%`;
+}
+
+// ── Collect ──────────────────────────────────────────────────
+function collectData() {
+  const data = { _saved: new Date().toISOString() };
+  document.querySelectorAll('[data-key]').forEach(el => { data[el.dataset.key] = el.value || ''; });
+  document.querySelectorAll('.check-grid[data-group]').forEach(grid => {
+    data['check_' + grid.dataset.group] = [...grid.querySelectorAll('.check-item.active')].map(el => el.dataset.val);
+  });
+  document.querySelectorAll('.radio-group[data-group]').forEach(g => {
+    const a = g.querySelector('.radio-item.active');
+    data['radio_' + g.dataset.group] = a ? a.dataset.val : '';
+  });
+  document.querySelectorAll('.asset-toggle[data-group]').forEach(t => {
+    const a = t.querySelector('.toggle-btn.active');
+    data['toggle_' + t.dataset.group] = a ? a.dataset.val : '';
+  });
+  document.querySelectorAll('.check-item[data-page]').forEach(el => {
+    data['page_check_' + el.dataset.page] = el.classList.contains('active') ? '1' : '0';
+  });
+  data.priority_order = [...pl.querySelectorAll('.priority-item')].map(el => el.dataset.purpose);
+  data.color_main_picker = document.getElementById('color-main').value;
+  data.color_sub_picker  = document.getElementById('color-sub').value;
+  data.color_corp_picker = document.getElementById('color-corp').value;
+  return data;
+}
+
+// ── Restore ──────────────────────────────────────────────────
+function restoreData(data) {
+  document.querySelectorAll('[data-key]').forEach(el => { if (data[el.dataset.key] !== undefined) el.value = data[el.dataset.key]; });
+  document.querySelectorAll('.check-grid[data-group]').forEach(grid => {
+    const vals = data['check_' + grid.dataset.group] || [];
+    grid.querySelectorAll('.check-item').forEach(el => el.classList.toggle('active', vals.includes(el.dataset.val)));
+  });
+  document.querySelectorAll('.radio-group[data-group]').forEach(g => {
+    const val = data['radio_' + g.dataset.group] || '';
+    g.querySelectorAll('.radio-item').forEach(el => el.classList.toggle('active', el.dataset.val === val));
+  });
+  document.querySelectorAll('.asset-toggle[data-group]').forEach(t => {
+    const val = data['toggle_' + t.dataset.group] || '';
+    t.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.val === val));
+  });
+  // Visibility
+  const hpActive = document.querySelector('[data-group="hp_exists"] .toggle-btn.active');
+  if (hpActive && hpActive.dataset.val === 'あり') document.getElementById('hp_url_wrap').style.display = 'inline';
+  const photoActive = document.querySelector('[data-group="photos"] .toggle-btn.active');
+  if (photoActive && photoActive.dataset.val === 'あり') document.getElementById('photo_count_wrap').style.display = 'inline';
+
+  document.querySelectorAll('.check-item[data-page]').forEach(el => {
+    el.classList.toggle('active', data['page_check_' + el.dataset.page] === '1');
+  });
+  if (data.priority_order && data.priority_order.length) {
+    data.priority_order.forEach(purpose => {
+      const el = pl.querySelector(`[data-purpose="${purpose}"]`);
+      if (el) pl.appendChild(el);
+    });
+    updatePriorityNums();
+  }
+  if (data.color_main_picker) { document.getElementById('color-main').value = data.color_main_picker; document.getElementById('hex-main').value = data.color_main_picker; }
+  if (data.color_sub_picker)  { document.getElementById('color-sub').value  = data.color_sub_picker;  document.getElementById('hex-sub').value  = data.color_sub_picker; }
+  if (data.color_corp_picker) { document.getElementById('color-corp').value = data.color_corp_picker; document.getElementById('hex-corp').value = data.color_corp_picker; }
+  updateProgress();
+}
+
+// ── JSONBin API ──────────────────────────────────────────────
+async function saveSheet() {
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>保存中...';
+  const data = collectData();
+  const binId = getCurrentBinId();
+
+  try {
+    let res, json;
+    if (binId) {
+      // Update existing bin
+      res = await fetch(`${JSONBIN_BASE}/${binId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
+        body: JSON.stringify(data)
+      });
+    } else {
+      // Create new bin
+      res = await fetch(JSONBIN_BASE, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': JSONBIN_API_KEY,
+          'X-Bin-Name': 'hearing_' + Date.now(),
+          'X-Bin-Private': 'false'
+        },
+        body: JSON.stringify(data)
+      });
+    }
+    json = await res.json();
+    if (!res.ok) throw new Error(json.message || res.status);
+
+    const newBinId = json.metadata?.id || binId;
+    setShareUrl(newBinId);
+    document.getElementById('saveStatus').textContent = '保存済 ✓';
+    showToast('✅ 保存しました！URLをコピーして共有してください', 'green');
+  } catch(e) {
+    showToast('❌ 保存失敗: ' + e.message, 'red');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '💾 保存して共有URLを発行';
+  }
+}
+
+async function loadSheet(binId) {
+  showToast('⏳ 読み込み中...', '');
+  try {
+    const res = await fetch(`${JSONBIN_BASE}/${binId}/latest`, {
+      headers: { 'X-Master-Key': JSONBIN_API_KEY, 'X-Bin-Meta': 'false' }
+    });
+    if (!res.ok) throw new Error('IDが見つかりません');
+    const data = await res.json();
+    restoreData(data);
+    setShareUrl(binId);
+    showToast('📥 シートを読み込みました', 'green');
+    document.getElementById('saveStatus').textContent = '読み込み済 ✓';
+  } catch(e) {
+    showToast('❌ ' + e.message, 'red');
+  }
+}
+
+// ── URL management ───────────────────────────────────────────
+function getCurrentBinId() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('id') || null;
+}
+
+function setShareUrl(binId) {
+  const url = location.origin + location.pathname + '?id=' + binId;
+  document.getElementById('shareUrlDisplay').value = url;
+  history.replaceState(null, '', '?id=' + binId);
+}
+
+function copyShareUrl() {
+  const val = document.getElementById('shareUrlDisplay').value;
+  if (val.startsWith('http')) {
+    navigator.clipboard.writeText(val).then(() => showToast('📋 URLをコピーしました！', 'green'));
+  } else {
+    showToast('先に保存してください', 'red');
+  }
+}
+
+function showLoadPanel() { document.getElementById('loadPanel').classList.add('visible'); }
+function hideLoadPanel() { document.getElementById('loadPanel').classList.remove('visible'); }
+function loadById() {
+  const id = document.getElementById('loadIdInput').value.trim();
+  if (!id) { showToast('IDを入力してください', 'red'); return; }
+  loadSheet(id);
+  hideLoadPanel();
+}
+
+// ── Toast ────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (type ? ' ' + type : '');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── Init ─────────────────────────────────────────────────────
+buildPageTable();
+
+const d = new Date();
+document.getElementById('sheetDate').textContent =
+  `作成日: ${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+
+// Auto-load from URL param
+const initBinId = getCurrentBinId();
+if (initBinId) {
+  loadSheet(initBinId);
+} else {
+  document.getElementById('shareUrlDisplay').value = '保存するとURLが発行されます';
+}
+
+// Input tracking
+document.querySelectorAll('[data-key]').forEach(el => el.addEventListener('input', updateProgress));
+document.querySelectorAll('select[data-key]').forEach(el => el.addEventListener('change', updateProgress));
+updateProgress();
+</script>
+</body>
+</html>
